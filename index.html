@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LuzClara IA: analizador de recibos de luz y agua</title>
+<meta name="claude:search" content="LuzClara IA es un analizador de recibos de luz y agua del Perú. Se elige un recibo de ejemplo o se sube una foto, se editan los aparatos del hogar o negocio y se ve cuánto gasta cada uno en soles, con alertas de consumo. Estilo limpio en azul petróleo y amarillo sol.">
+<meta name="description" content="Sube tu recibo de luz o agua y descubre cuánto gasta cada aparato, en soles.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b2f3a;--lake:#0e6e7e;--sun:#ffc400;--bg:#e8eff1;--line:#c4d3d9;--mut:#587480;--ok:#1f9d63;--warn:#e0a100;--bad:#d93a3a;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--lake);outline-offset:2px}
+h1,h2,h3,.kpi b{font-family:'Bricolage Grotesque',Figtree,sans-serif;letter-spacing:-.01em}
+h2{font-size:22px;margin:0 0 6px}h3{font-size:17px;margin:18px 0 6px}
+.mut{color:var(--mut);margin:0 0 12px}
+header{background:var(--ink);color:#fff;padding:calc(30px + env(safe-area-inset-top,0px)) 18px 78px;position:relative;overflow:hidden}
+header:before{content:"";position:absolute;right:-80px;top:-80px;width:170px;height:170px;border-radius:50%;background:var(--sun)}
+.hd{max-width:860px;margin:auto;position:relative}
+h1{font-size:clamp(34px,8vw,54px);line-height:1.05;margin:0;font-weight:800}
+.hd p{margin:8px 0 18px;max-width:520px;color:#ffffffcc}
+.step{display:inline-block;padding:5px 14px;border:1.5px solid #ffffff55;border-radius:99px;font-size:14px;color:#ffffffb3;margin:0 4px 4px 0}
+.step.on{background:var(--sun);border-color:var(--sun);color:var(--ink);font-weight:800}
+main{max-width:860px;margin:-46px auto 28px;padding:0 14px;position:relative}
+.v{display:none}.v.on{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:14px}
+.drop{display:block;border:2px dashed var(--lake);background:#f4fafb;border-radius:10px;padding:30px 16px;text-align:center;cursor:pointer}
+.drop small,.priv{color:var(--mut)}
+.priv{background:#eef6f0;border-left:4px solid var(--ok);padding:10px 12px;margin:14px 0;border-radius:0 8px 8px 0;color:var(--ink);font-size:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.g3 label{font-size:14px;font-weight:600}
+input{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;background:#fff}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--lake)}
+.btn{background:var(--sun);color:var(--ink);border:0;border-radius:8px;padding:13px 20px;font-weight:800;cursor:pointer}
+.btn.g{background:#fff;border:1.5px solid var(--lake);color:var(--lake)}
+.btn:disabled{opacity:.6}
+.big{width:100%;font-size:18px;padding:16px;margin-bottom:10px}
+.samp{text-align:left;line-height:1.35}.samp small{font-weight:400;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chips span{background:#e3f1f4;border-radius:6px;padding:3px 10px;font-size:13px}
+.rw{display:flex;gap:10px;flex-wrap:wrap}.rw input{flex:1 1 240px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.row.off{opacity:.5}.row .nm{flex:1 1 150px;width:auto}
+.w{display:flex;align-items:center;gap:4px;width:112px}
+.st{display:flex;align-items:center;gap:6px;font-size:13px}
+.st button{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px;cursor:pointer}
+.st b{min-width:78px;text-align:center}
+.x{border:0;background:none;color:var(--bad);font-size:18px;cursor:pointer}
+.add{border-style:dashed;background:#f4fafb}.add .nm{flex-basis:200px}
+.kp{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px}
+.kpi b{display:block;font-size:28px;line-height:1.2}.kpi small{color:var(--mut)}
+.kpi.main{background:var(--ink);border-color:var(--ink)}.kpi.main small{color:#ffffffb3}.kpi.main b{color:var(--sun);font-size:40px}
+.kpi.ok b{color:var(--ok)}.kpi.warn b{color:#a87900}.kpi.bad b{color:var(--bad)}
+.al{padding:14px 16px;border-radius:8px;margin-bottom:14px;border-left:5px solid}
+.al.bad{background:#fdeaea;border-color:var(--bad)}.al.warn{background:#fff6d9;border-color:var(--warn)}
+.br{margin-bottom:12px}.bl{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.bt{background:#edf3f5;border-radius:6px;height:14px;overflow:hidden;margin-top:4px}
+.bt i{display:block;height:100%;background:var(--lake);border-radius:6px}
+.bt i.fx{background:repeating-linear-gradient(45deg,#b7c4ca,#b7c4ca 6px,#d5dde1 6px,#d5dde1 12px)}
+.mbs{display:flex;align-items:flex-end;gap:8px;padding-top:6px}
+.mb{flex:1;text-align:center;font-size:13px}.mb i{display:block;border-radius:6px 6px 0 0}
+i.ok{background:var(--ok)}i.warn{background:var(--warn)}i.bad{background:var(--bad)}
+.lg{font-size:13px;color:var(--mut)}.lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 10px}
+ol{padding-left:20px;margin:0}li{margin-bottom:6px}
+footer{max-width:860px;margin:0 auto;padding:0 18px calc(30px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;max-width:90%;z-index:9}
+#ov{position:fixed;inset:0;background:#0b2f3acc;color:#fff;display:flex;align-items:center;justify-content:center;font:800 20px 'Bricolage Grotesque',sans-serif;z-index:8;text-align:center;padding:20px}
+#ov[hidden]{display:none}
+@media(max-width:640px){.g3,.kp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+<h1>LuzClara IA</h1>
+<p>Entiende tu recibo de luz o agua y descubre en qué se va tu plata.</p>
+<span class="step on">1 Recibo</span><span class="step">2 Aparatos</span><span class="step">3 Resultados</span>
+</div></header>
+
+<main>
+<section class="v on" id="v1">
+ <div class="card">
+  <h2>Sube la foto de tu recibo</h2>
+  <label class="drop"><input type="file" id="file" accept="image/*" hidden>
+   <span style="font-size:34px">📷</span><br><b>Toca para tomar o subir una foto</b><br>
+   <small>Luz: Electro Puno, SEAL, Luz del Sur, Pluz, Hidrandina. Agua: SEDAJULIACA, EMSA Puno, Sedapal.</small></label>
+  <p class="priv">🔒 <b>Tu privacidad:</b> la IA ignora y descarta automáticamente tu nombre, DNI, dirección y número de suministro. La imagen no se guarda en ningún servidor.</p>
+  <h3>¿No tienes el recibo a la mano? Prueba con un ejemplo</h3>
+  <div class="g3">
+   <button class="btn g samp" onclick="demo(0)"><b>Luz residencial</b><br><small>Electro Puno, consumo normal, con descuento FOSE</small></button>
+   <button class="btn g samp" onclick="demo(1)"><b>Luz con pico anómalo</b><br><small>Electro Puno, +35% sobre tu historial</small></button>
+   <button class="btn g samp" onclick="demo(2)"><b>Agua asignada</b><br><small>SEDAJULIACA, sin medidor</small></button>
+  </div>
+ </div>
+ <div class="card" id="rres" hidden><h2>Esto leímos de tu recibo</h2><p class="mut">Si la foto salió borrosa, corrige cualquier número.</p><div id="rf"></div></div>
+</section>
+
+<section class="v" id="v2">
+ <div class="card"><h2>¿Qué eres o qué tipo de lugar es?</h2>
+  <div class="rw"><input id="place" placeholder="Ej. Familia de 4, Barbería, Taller de soldadura, Tienda de luces, Empresa grande, Estudiante solo">
+  <button class="btn g" id="sg" onclick="suggest()">Sugerir aparatos con IA</button></div></div>
+ <div class="card"><h2>Mis aparatos</h2><p class="mut">Todo es editable: potencia, horas por día y días al mes.</p>
+  <div id="apps"></div>
+  <div class="row add"><input class="nm" id="nn" placeholder="Añadir: luces navideñas, calefactor, secadora, soldadora…">
+   <label class="w"><input id="nw" type="number" min="0" placeholder="Watts"></label>
+   <button class="btn g" id="ew">Estimar Watts con IA</button><button class="btn" id="ad">+ Añadir aparato</button></div></div>
+ <button class="btn big" onclick="analyze()">Analizar mi recibo</button>
+ <button class="btn g" onclick="go(1)">Volver</button>
+</section>
+
+<section class="v" id="v3"><div id="out"></div></section>
+</main>
+<footer>Nota: el desglose es una estimación orientativa basada en potencias promedio. No reemplaza un medidor físico ni a un electricista certificado. Las cifras en soles se calculan con matemática exacta; la IA solo lee el recibo y redacta el diagnóstico.</footer>
+<div id="toast" role="status" hidden></div>
+<div id="ov" hidden><div></div></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>'S/ '+(+n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+let uid=1;const S={rec:null,place:'',apps:[]};
+const mk=(n,w,h,d)=>({id:uid++,on:1,name:n,w,h,d});
+const PRE=[
+ [/barber|peluq|sal[oó]n/i,[['Secador de cabello',1800,3,26],['Máquina cortadora',15,6,26],['Esterilizador UV',40,4,26],['Focos LED',90,10,26],['Televisor',100,8,26],['Refrigeradora',150,8,30]]],
+ [/solda|taller|carpinter|metal/i,[['Máquina de soldar',5500,2,12],['Esmeril',750,1.5,20],['Taladro',600,1,20],['Compresora',1500,1,15],['Focos LED',120,9,26],['Cargadores y radio',30,8,26]]],
+ [/tienda|luces|comerc|bodega/i,[['Luces navideñas',400,6,30],['Focos LED',300,12,30],['Vitrina refrigerada',250,10,30],['Caja y computadora',150,10,30],['Parlante',60,8,30],['Letrero luminoso',100,12,30]]],
+ [/^/,[['Refrigeradora',150,8,30],['Televisor LED',100,5,30],['Focos LED (6)',54,5,30],['Terma o ducha eléctrica',3500,.5,30],['Router y cargadores',25,12,30],['Plancha',1000,.5,8],['Lavadora',500,1,12]]]];
+const pre=t=>PRE.find(p=>p[0].test(t||''))[1].map(x=>mk(...x));
+const SAMPLES=[
+ {lugar:'Familia de 4',empresa:'Electro Puno',servicio:'luz',mes:'Noviembre 2026',conexion:'monofásico',tarifa:'BT5B',consumo:118,precio:.78,cargosFijos:14.8,descuentos:9.2,total:97.64,historial:[{m:'Jun',v:104},{m:'Jul',v:99},{m:'Ago',v:108},{m:'Sep',v:112},{m:'Oct',v:106},{m:'Nov',v:118}]},
+ {lugar:'Taller de soldadura',empresa:'Electro Puno',servicio:'luz',mes:'Diciembre 2026',conexion:'trifásico',tarifa:'BT5B',consumo:162,precio:.78,cargosFijos:14.8,descuentos:0,total:141.16,historial:[{m:'Jul',v:118},{m:'Ago',v:121},{m:'Sep',v:119},{m:'Oct',v:122},{m:'Nov',v:120},{m:'Dic',v:162}]},
+ {lugar:'',empresa:'SEDAJULIACA',servicio:'agua',mes:'Noviembre 2026',conexion:'no aplica',tarifa:'doméstica',asignado:true,consumo:15,precio:2.83,cargosFijos:0,descuentos:0,total:42.5,historial:[{m:'Jun',v:15},{m:'Jul',v:15},{m:'Ago',v:15},{m:'Sep',v:15},{m:'Oct',v:15},{m:'Nov',v:15}]}];
+const EXT=`Eres un lector de recibos peruanos de luz o agua. Lee la imagen y responde SOLO JSON: {"legible":bool,"empresa":str,"servicio":"luz"|"agua","mes":"Mes AAAA","conexion":"monofásico"|"trifásico"|"no aplica","tarifa":str,"asignado":bool (true si el agua es por tarifa asignada, sin medidor),"consumo":número kWh o m³ facturados,"precio":número S/ por unidad,"cargosFijos":número,"descuentos":número positivo (FOSE u otros),"total":número S/ a pagar,"historial":[{"m":"Ene","v":número}] (barras aproximadas del gráfico histórico del recibo, de más antiguo a más reciente, terminando en el mes actual)}. IGNORA y NO devuelvas nombre, DNI, dirección ni número de suministro. Si la foto es ilegible o no es un recibo, devuelve {"legible":false}. Nunca inventes cifras.`;
+
+/* ---------- utilidades ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,6500)}
+function ov(on,t){$('#ov').hidden=!on;if(t)$('#ov div').textContent=t}
+function load(b,on){if(on){b.dataset.t=b.textContent;b.textContent='Procesando…'}else b.textContent=b.dataset.t;b.disabled=on}
+function go(n){document.querySelectorAll('.v').forEach((v,i)=>v.classList.toggle('on',i==n-1));document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i<n));scrollTo(0,0)}
+async function ai(parts){let r,d;try{r=await fetch('/api/gemini',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({parts})});d=await r.json()}catch(e){throw new Error('La IA no está disponible ahora')}
+ if(!r.ok)throw new Error(d.error||'La IA no respondió');return JSON.parse(d.text.replace(/```json|```/g,'').trim())}
+const toB64=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1400/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8).split(',')[1])};i.onerror=()=>no(new Error('No pudimos abrir esa imagen'));i.src=URL.createObjectURL(f)});
+
+/* ---------- bloque 1: recibo ---------- */
+function setRec(r){S.rec=JSON.parse(JSON.stringify(r));S.apps=[];showRec()}
+function showRec(){const r=S.rec,agua=r.servicio==='agua',u=agua?'m³':'kWh';
+ const ch=[r.empresa,agua?'Agua':'Luz',r.mes,!agua&&r.conexion&&r.conexion!=='no aplica'?'Suministro '+r.conexion:'',r.tarifa?'Tarifa '+r.tarifa:'',r.asignado?'Agua asignada, sin medidor':'',r.descuentos>0?'Descuento FOSE aplicado':''].filter(Boolean);
+ const fld=(k,l,v)=>`<label>${l}<input type="number" step="0.01" min="0" value="${v}" oninput="S.rec['${k}']=+this.value"></label>`;
+ $('#rf').innerHTML=`<div class="chips">${ch.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+ <div class="g3">${fld('consumo','Consumo ('+u+')',r.consumo)}${fld('total','Monto total (S/)',r.total)}${fld('precio','Precio unitario (S/ por '+u+')',r.precio)}</div>
+ <button class="btn big" onclick="next()">${agua?'Analizar mi recibo':'Elegir mis aparatos'}</button>`;
+ $('#rres').hidden=false;$('#rres').scrollIntoView()}
+function demo(i){const s=SAMPLES[i];setRec(s);S.place=s.lugar}
+async function onFile(f){if(!f)return;ov(1,'Leyendo tu recibo con IA…');
+ try{const img=await toB64(f);const r=await ai([{text:EXT},{inline_data:{mime_type:'image/jpeg',data:img}}]);
+  r.servicio=/agua/i.test(r.servicio)?'agua':'luz';
+  if(!r.legible||!(r.consumo>0)||!(r.total>0))throw new Error('ilegible');
+  r.precio=+r.precio||+(r.total/r.consumo).toFixed(2);r.historial=(r.historial||[]).filter(h=>h&&h.v>0);S.place='';setRec(r)}
+ catch(e){toast(e.message==='ilegible'?'No pudimos leer el recibo con claridad. Sube otra foto con buena luz, sin sombras y con el recibo completo.':e.message+'. Puedes probar con un recibo de ejemplo.')}
+ ov(0)}
+$('#file').onchange=e=>{onFile(e.target.files[0]);e.target.value=''};
+function next(){const r=S.rec;if(!(r.consumo>0&&r.total>0&&r.precio>0))return toast('Revisa que consumo, monto y precio sean mayores a 0.');
+ if(r.servicio==='agua')return analyze();if(!S.apps.length)S.apps=pre(S.place);$('#place').value=S.place;renderApps();go(2)}
+function reset(){S.rec=null;S.apps=[];S.place='';$('#rres').hidden=true;go(1)}
+
+/* ---------- bloque 2: aparatos ---------- */
+const row=a=>`<div class="row ${a.on?'':'off'}" data-id="${a.id}"><input type="checkbox" data-f="on" aria-label="Activar" ${a.on?'checked':''}>
+ <input class="nm" data-f="name" value="${esc(a.name)}" placeholder="Aparato" aria-label="Nombre">
+ <label class="w"><input data-f="w" type="number" min="0" value="${a.w}" aria-label="Watts">W</label>
+ <div class="st"><button data-s="h-" aria-label="Menos horas">−</button><b>${a.h<1?Math.round(a.h*60)+' min/día':a.h+' h/día'}</b><button data-s="h+" aria-label="Más horas">+</button></div>
+ <div class="st"><button data-s="d-" aria-label="Menos días">−</button><b>${a.d} días/mes</b><button data-s="d+" aria-label="Más días">+</button></div>
+ <button class="x" data-s="del" aria-label="Eliminar">✕</button></div>`;
+function renderApps(){$('#apps').innerHTML=S.apps.map(row).join('')||'<p class="mut">Aún no hay aparatos. Usa «Sugerir aparatos con IA» o añade uno abajo.</p>'}
+const appOf=e=>S.apps.find(x=>x.id==e.target.closest('.row')?.dataset.id);
+$('#apps').addEventListener('input',e=>{const f=e.target.dataset.f,a=appOf(e);if(!f||!a)return;
+ a[f]=f==='name'?e.target.value:f==='on'?+e.target.checked:+e.target.value;if(f==='on')e.target.closest('.row').classList.toggle('off',!a.on)});
+$('#apps').addEventListener('click',e=>{const s=e.target.dataset.s,a=appOf(e);if(!s||!a)return;
+ if(s==='del')S.apps=S.apps.filter(x=>x!==a);
+ else{const dl=s[1]==='+'?1:-1;if(s[0]==='h')a.h=Math.min(24,Math.max(.25,+(a.h+dl*(a.h>=1?.5:.25)).toFixed(2)));else a.d=Math.min(31,Math.max(1,a.d+dl))}
+ renderApps()});
+async function suggest(){S.place=$('#place').value.trim();if(!S.place)return toast('Cuéntanos primero qué tipo de lugar es.');
+ const b=$('#sg');load(b,1);
+ try{const r=await ai([{text:`Lugar o persona en Perú: "${S.place}". Responde JSON {"aparatos":[{"n":nombre,"w":watts,"h":horas por día promedio,"d":días al mes}]} con 6 a 9 equipos típicos y realistas (incluye equipos estacionales si el texto lo sugiere).`}]);
+  S.apps=r.aparatos.map(a=>mk(String(a.n),+a.w||0,+a.h||1,Math.min(31,+a.d||30)))}
+ catch(e){S.apps=pre(S.place);toast('La IA no respondió. Cargamos una lista base que puedes editar.')}
+ load(b,0);renderApps()}
+$('#ew').onclick=async()=>{const n=$('#nn').value.trim();if(!n)return toast('Escribe primero el nombre del aparato.');const b=$('#ew');load(b,1);
+ try{const r=await ai([{text:`Potencia eléctrica típica en watts de: "${n}" (uso en Perú). Responde JSON {"w":número}`}]);$('#nw').value=Math.round(r.w)}
+ catch(e){toast('No pudimos estimar los Watts ahora. Escríbelos manualmente.')}load(b,0)};
+$('#ad').onclick=()=>{const n=$('#nn').value.trim();if(!n)return toast('Escribe el nombre del aparato.');
+ S.apps.push(mk(n,+$('#nw').value||100,2,30));$('#nn').value=$('#nw').value='';renderApps()};
+
+/* ---------- bloque 3: cálculo exacto en código + diagnóstico ---------- */
+function calc(){const r=S.rec,luz=r.servicio==='luz',act=S.apps.filter(a=>a.on&&a.w>0&&a.h>0&&a.d>0);
+ const base=act.reduce((s,a)=>s+a.w*a.h*a.d/1000,0),k=luz&&base?r.consumo/base:0;
+ const items=luz?act.map(a=>{const kwh=a.w*a.h*a.d/1000*k;return{n:a.name||'Aparato',h:a.h,kwh,s:kwh*r.precio}}).sort((a,b)=>b.s-a.s):[];
+ const fijos=Math.max(0,r.total-r.consumo*r.precio),H=r.historial||[],prev=H.slice(0,-1);
+ const avg=prev.length?prev.reduce((s,h)=>s+h.v,0)/prev.length:null,v=avg?(r.consumo/avg-1)*100:null;
+ const tips=r.servicio==='agua'?(r.asignado?['Tu monto es fijo (tarifa asignada): ahorrar agua no baja este recibo, pero evita desperdicio y fugas.','Consulta en tu empresa de agua por la evaluación e instalación de un medidor: pagarías según tu consumo real.','Cierra el caño al enjabonarte o lavar platos y revisa que no gotee ningún inodoro ni llave.']:['Revisa fugas: cierra todas las llaves y mira si el medidor sigue girando.','Duchas de 5 minutos y caño cerrado al enjabonar reducen tus m³.','Repara goteos de inodoros y llaves: pueden sumar varios m³ al mes.']):
+  items.slice(0,3).map(i=>`Reducir 15 min/día el uso de «${i.n}» ahorra aprox. ${fmt(i.s*Math.min(1,.25/i.h))} al mes.`);
+ return{r,items,fijos,avg,v,tips}}
+async function diag(R){const{r,items,fijos,v,tips}=R,agua=r.servicio==='agua';
+ const fb=agua?`Tu recibo de ${r.mes} es de ${fmt(r.total)} por ${r.consumo} m³${r.asignado?' (tarifa asignada: monto fijo, sin medidor)':''}.`:`En ${r.mes} pagaste ${fmt(r.total)}. Lo que más pesa: ${items.slice(0,3).map(i=>`${i.n} (${fmt(i.s)})`).join(', ')}. Los cargos fijos e impuestos suman ${fmt(fijos)} y no dependen de tus aparatos.`;
+ try{const j=await ai([{text:`Eres asesor de ahorro en Perú. Español de Perú, tono cercano. Datos con cifras ya calculadas (NO inventes otras): ${JSON.stringify({servicio:r.servicio,lugar:S.place,mes:r.mes,trifasico:/tri/i.test(r.conexion),total:r.total,fijos:+fijos.toFixed(2),variacionPct:v==null?null:+v.toFixed(0),aparatos:items.map(i=>({n:i.n,soles:+i.s.toFixed(2)})),aguaAsignada:!!r.asignado,acciones:tips})}. Responde JSON {"d":"diagnóstico contextual del porqué de este consumo, máx 80 palabras, citando el mes y los aparatos reales","t":["exactamente 3 acciones de ahorro, reutilizando las cifras de 'acciones' sin cambiarlas"]}`}]);
+  if(!j.d||!Array.isArray(j.t))throw 0;return{d:j.d,t:j.t.slice(0,3),ia:1}}
+ catch(e){return{d:fb,t:tips,ia:0}}}
+async function analyze(){const l=$('#place');if(S.rec.servicio==='luz'&&l)S.place=l.value.trim();
+ const R=calc();if(S.rec.servicio==='luz'&&!R.items.length)return toast('Activa al menos un aparato con watts, horas y días para estimar el desglose.');
+ ov(1,'Analizando tu recibo…');const A=await diag(R);ov(0);$('#out').innerHTML=dash(R,A);go(3)}
+
+/* ---------- bloque 4: dashboard ---------- */
+function dash(R,A){const{r,items,fijos,avg,v}=R,agua=r.servicio==='agua',u=agua?'m³':'kWh',vc=v==null?'':v>20?'bad':v>10?'warn':'ok';
+ const H=r.historial||[],mx=Math.max(...items.map(i=>i.s),fijos,1),mh=Math.max(...H.map(h=>h.v),1);
+ const bar=(n,s,c)=>`<div class="br" title="${esc(n)}: ${fmt(s)}"><div class="bl"><span>${esc(n)}</span><b>${fmt(s)} (${(s/r.total*100).toFixed(0)}%)</b></div><div class="bt"><i class="${c||''}" style="width:${s/mx*100}%"></i></div></div>`;
+ const al=agua?(r.asignado?`<div class="al warn">💧 Tu recibo es por <b>tarifa asignada</b>: el monto es fijo y no depende de cuánto uses, porque no tienes medidor. Abajo van consejos de uso responsable y cómo evaluar un medidor.</div>`:''):v>20?`<div class="al bad">⚠️ Tu consumo está <b>${v.toFixed(0)}% por encima</b> de tu promedio (${avg.toFixed(0)} kWh). Puede ser un hábito nuevo (taller, calefactor, luces navideñas) o una posible <b>fuga eléctrica a tierra</b>. Prueba apagar todo y mira si el medidor sigue girando.</div>`:'';
+ return `${al}
+ <div class="kp"><div class="kpi main"><small>Total a pagar</small><b>${fmt(r.total)}</b></div>
+ <div class="kpi"><small>Consumo del mes</small><b>${r.consumo} ${u}</b></div>
+ <div class="kpi ${vc}"><small>Variación vs. promedio histórico</small><b>${v==null?'—':(v>0?'+':'')+v.toFixed(0)+'%'}</b></div></div>
+ ${agua?'':`<div class="card"><h2>¿En qué se va tu plata?</h2><p class="mut">Estimado por aparato, ajustado a los ${r.consumo} kWh de tu recibo.</p>${items.map(i=>bar(i.n,i.s)).join('')}${bar('Cargos fijos e impuestos (no dependen de tus aparatos)',fijos,'fx')}</div>`}
+ ${H.length?`<div class="card"><h2>Evolución mensual (${u})</h2><div class="mbs">${H.map(h=>{const q=avg?h.v/avg:1,c=q>1.2?'bad':q>1.1?'warn':'ok';return `<div class="mb" title="${esc(h.m)}: ${h.v} ${u}">${h.v}<i class="${c}" style="height:${Math.max(6,Math.round(h.v/mh*120))}px"></i>${esc(h.m)}</div>`}).join('')}</div>
+ <p class="lg"><i class="ok"></i>Normal<i class="warn"></i>Atención<i class="bad"></i>Pico anómalo o posible fuga</p></div>`:''}
+ <div class="card"><h2>Diagnóstico</h2><p>${esc(A.d)}</p><h3>Top 3 de ahorro en soles</h3><ol>${A.t.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>${A.ia?'':'<p class="mut">Diagnóstico básico: la IA no respondió, pero las cifras sí son exactas.</p>'}</div>
+ <button class="btn g" onclick="go(${agua?1:2})">Volver</button> <button class="btn" onclick="reset()">Analizar otro recibo</button>`}
+</script>
+</body>
+</html>

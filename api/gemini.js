@@ -7,7 +7,7 @@ module.exports = async (req, res) => {
   const { parts } = req.body || {};
   if (!Array.isArray(parts) || !parts.length) return res.status(400).json({ error: 'Solicitud inválida' });
   try {
-    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent', {
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({

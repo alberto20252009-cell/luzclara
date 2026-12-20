@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         contents: [{ parts }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } }
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.2, }
       })
     });
     const d = await r.json();
